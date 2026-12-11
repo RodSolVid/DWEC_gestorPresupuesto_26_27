@@ -103,7 +103,7 @@ function mostrarGastoWeb(idElemento, gasto) {
         day: "2-digit",
         month: "2-digit",
         year: "numeric"
-    });;
+    });
     gasto_fecha.textContent = fecha;
 
     const gasto_valor = document.createElement("div");
