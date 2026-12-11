@@ -184,7 +184,41 @@ function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
 
 };
 
+function nuevoGastoWebFormulario(event) {
+    
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    let formulario = plantillaFormulario.querySelector("form");
 
+    formulario.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        let form = event.currentTarget;
+        let descripcion = form.elements.descripcion.value;
+        let fecha = form.elements.fecha.value;
+        let etiquetas = form.elements.etiquetas.value;
+        let valor = Number(form.elements.valor.value);
+
+        let nuevoGasto = new gP.CrearGasto(descripcion, valor, fecha, etiquetas);
+        gP.anyadirGasto(nuevoGasto);
+
+        let btnForm = document.getElementById("anyadirgasto-formulario");
+        btnForm.disabled = true;
+
+        repintar();
+    })
+
+    
+
+}
+let btnForm = document.getElementById("anyadirgasto-formulario");
+btnForm.addEventListener("click", nuevoGastoWebFormulario);
+
+
+function cancelarHandle(event) {
+
+    let formulario = plantillaFormulario.querySelector("form");
+    let btnCancelar = formulario.querySelector("button.cancelar");
+}
 
 export {
     mostrarDatoEnId,
