@@ -127,12 +127,21 @@ function mostrarGastoWeb(idElemento, gasto) {
     const boton_borrar = document.createElement("button");
     boton_borrar.setAttribute("type", "button");
     boton_borrar.className = "gasto-borrar";
+    boton_borrar.textContent = "Borrar"
 
     const editBorrarGasto = new BorrarHandle();
     editBorrarGasto.gasto = gasto;
-    boton_borrar.addEventListener("click", editBorrarGasto)
+    boton_borrar.addEventListener("click", editBorrarGasto);
+    
 
+    const btnGastoEdit = document.createElement("button");
+    btnGastoEdit.setAttribute("type", "button");
+    btnGastoEdit.className = "gasto-editar-formulario";
+    btnGastoEdit.textContent = "Editar";
 
+    const editorGastoEdit = new EditarHandleformulario();
+    editorGastoEdit.gasto = gasto;
+    btnGastoEdit.addEventListener("click", editorGastoEdit)
 
     for (const eti of gasto.etiquetas) {
         const spanEti = document.createElement("span")
@@ -148,10 +157,50 @@ function mostrarGastoWeb(idElemento, gasto) {
     }
 
     Elemento.append(div_gasto);
-    div_gasto.append(gasto_des, gasto_fecha, gasto_valor, gasto_etiquetas, boton_editar, boton_borrar);
+    div_gasto.append(gasto_des, gasto_fecha, gasto_valor, gasto_etiquetas, boton_editar, boton_borrar, btnGastoEdit);
 
 };
 
+function EditarHandleformulario(){
+    this.handleEvent = function(event){
+    let div = event.currentTarget.parentNode;
+    div.append(formulario); 
+    
+    formulario.elements.descripcion.value = this.gasto.descripcion;
+    formulario.elements.etiquetas.value = this.gasto.etiquetas;
+    formulario.elements.valor.value = this.gasto.valor;
+    formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().substring(0,10); 
+
+    let manejarSubmit = new submitMann();
+    formulario.addEventListener("submit", manejarSubmit)
+
+
+    
+    }
+}
+
+
+function submitMann(){
+    this.handleEvent = function(event){
+
+        event.preventDefault();
+
+        let desc = formulario.elements.descripcion.value;
+        let fech = Date.parse(formulario.elements.fecha.value).toLocaleString();
+        let etiquet = formulario.elements.etiquetas.value.split(", ");
+        let val = Number(formulario.elements.valor.value);
+
+        this.gasto.descripcion = desc;
+        this.gasto.fecha = fech;
+        this.gasto.etiqueta = etiquet;
+        this.gasto.valor = val;
+
+        btnForm.disabled = false;
+
+        repintar();
+
+    }
+}
 function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
     const Elemento = document.getElementById(idElemento);
 
@@ -184,35 +233,48 @@ function mostrarGastosAgrupadosWeb(idElemento, agrup, periodo) {
 
 };
 
+
+let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+let formulario = plantillaFormulario.querySelector("form");
+let btnForm = document.getElementById("anyadirgasto-formulario");
+
 function nuevoGastoWebFormulario(event) {
     
-    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
-    let formulario = plantillaFormulario.querySelector("form");
+    let controlesPrincipales = document.getElementById("controlesprincipales");
+    let btnCancelar = formulario.querySelector("button.cancelar");
 
-    formulario.addEventListener("submit", function (event) {
+    formulario.addEventListener("submit", manejarSubmit);
+
+    let objCancelar = new cancelar();
+    btnCancelar.addEventListener("click", objCancelar)
+
+    btnForm.disabled = true;
+    controlesPrincipales.append(plantillaFormulario);
+}   
+btnForm.addEventListener("click", nuevoGastoWebFormulario);
+
+function cancelar(){
+        this.handleEvent = function(event){
+            formulario.remove();
+            btnForm.disabled = false;
+        }
+    }
+
+function manejarSubmit (event) {
         event.preventDefault();
 
-        let form = event.currentTarget;
-        let descripcion = form.elements.descripcion.value;
-        let fecha = form.elements.fecha.value;
-        let etiquetas = form.elements.etiquetas.value;
-        let valor = Number(form.elements.valor.value);
+        let descripcion = formulario.elements.descripcion.value;
+        let fecha = Date.parse(formulario.elements.fecha.value);
+        let etiquetas = formulario.elements.etiquetas.value.split(", ");
+        let valor = Number(formulario.elements.valor.value);
 
         let nuevoGasto = new gP.CrearGasto(descripcion, valor, fecha, etiquetas);
         gP.anyadirGasto(nuevoGasto);
 
-        let btnForm = document.getElementById("anyadirgasto-formulario");
-        btnForm.disabled = true;
+        btnForm.disabled = false;
 
         repintar();
-    })
-
-    
-
-}
-let btnForm = document.getElementById("anyadirgasto-formulario");
-btnForm.addEventListener("click", nuevoGastoWebFormulario);
-
+    }
 
 function cancelarHandle(event) {
 
